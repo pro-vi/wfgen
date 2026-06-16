@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wfgen"
+  short_description: "Compose a runnable multi-agent Workflow script from four canonical examples."
+  default_prompt: "Use wfgen to compose a Workflow script: classify the task to its nearest archetype (understand / design / review / migrate), adapt the matching examples/<archetype>.js, and emit it — preserving the non-negotiables (every reducer emits a decision ledger; effects declared; effort is one args knob). Firing the script is ultracode-gated; compose always, fire only on opt-in."
