@@ -9,6 +9,11 @@ your task is, adapt the matching example, and emit it.** The four examples in
 `examples/` are the product — they already encode the taste so the generated script
 can't quietly degrade into naive fan-out.
 
+> **Status — V0.** wfgen *consistently produces auditable, ledger-emitting Workflow
+> scripts and can compose skills you provide.* Whether a fired wfgen script catches
+> more than a capable cold one (outcome advantage) is still under evaluation — the
+> proven edge so far is **disciplined defaults**, not better detection.
+
 ## The one idea
 
 > A workflow is only as trustworthy as the contracts at its joins.
