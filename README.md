@@ -40,9 +40,11 @@ worker output into fluent final truth. Every example instead returns:
 The flagship **composes any review skill you provide** (or runs a self-contained
 inline reviewer) rather than reimplementing review: the wfgen loop owns rounds +
 cross-round dedup + budget + convergence; the reviewer owns one fresh pass per round.
-That's the **skill-as-stage** seam — drop *any* schema-returning skill in as a unit.
-It's wfgen's defensible slice: other workflow composers generate fresh-agent
-workflows; wfgen composes the skills you already have.
+Review and migrate workflows accept optional `args.intent` so author/user intent is
+threaded as context — not proof — before findings are accepted. That's the
+**skill-as-stage** seam — drop *any* schema-returning skill in as a unit. It's
+wfgen's defensible slice: other workflow composers generate fresh-agent workflows;
+wfgen composes the skills you already have.
 
 ## Effort is one knob
 

@@ -4,9 +4,10 @@
 // only archetype whose verifier is the test run itself, not a model. Each site folds
 // through a one-item ledger (singleton fallback) — nothing applies silently.
 //
-// HOW TO RUN (ultracode): Workflow({ scriptPath: this, args: { sites, change, test, effort } })
+// HOW TO RUN (ultracode): Workflow({ scriptPath: this, args: { sites, change, intent, test, effort } })
 //   args.sites   array of { id, path } to transform  (or omit -> a discovery pass)  [optional]
 //   args.change  the transformation to apply at each site                            [required]
+//   args.intent  OPTIONAL — author/user goal; context, not proof
 //   args.test    command whose pass/fail is the oracle (e.g. 'npm test')             [required]
 //   args.effort  'low'|'med'|'high'  (repair rounds: 0 / 1 / 2)
 // Plain JS: no Date.now / Math.random / new Date.
@@ -19,8 +20,12 @@ export const meta = {
 
 const A = (typeof args === 'string' ? JSON.parse(args) : args) || {}
 const CHANGE = A.change || 'apply the migration'
+const INTENT = A.intent || ''           // author/user goal; helps preserve intended behavior while migrating
 const TEST = A.test || 'npm test'
 const REPAIRS = ({ low: 0, med: 1, high: 2 })[A.effort || 'med']
+const INTENT_CONTEXT = INTENT
+  ? `\nAuthor intent (context, not proof): ${INTENT}`
+  : '\nAuthor intent: not supplied; preserve existing behavior outside the stated migration.'
 
 const SITE = { type: 'object', additionalProperties: false, required: ['id', 'path'],
   properties: { id: { type: 'string' }, path: { type: 'string' }, why: { type: 'string' } } }
@@ -34,7 +39,7 @@ const PATCH = { type: 'object', additionalProperties: false, required: ['applied
 phase('Discover')
 let sites = A.sites
 if (!sites || !sites.length) {
-  const found = await agent(`Discover every site that needs this change: ${CHANGE}. Return { sites: [{id, path, why}] }.`,
+  const found = await agent(`Discover every site that needs this change: ${CHANGE}.${INTENT_CONTEXT}\nReturn { sites: [{id, path, why}] }.`,
     { label: 'discover', phase: 'Discover',
       schema: { type: 'object', additionalProperties: false, required: ['sites'],
         properties: { sites: { type: 'array', items: SITE } } } })
@@ -50,8 +55,8 @@ async function transformSite(s) {
   let attempt = 0, last = null
   while (attempt <= REPAIRS) {
     const prompt = attempt === 0
-      ? `In an isolated worktree, apply to ${s.path}: ${CHANGE}\nThen run \`${TEST}\`. Report applied, tests_pass, diff_summary, the command, test_result, residual_risk.`
-      : `Tests failed for ${s.path}. Previous attempt:\n${JSON.stringify(last)}\nRepair the change so \`${TEST}\` passes (or report why it can't). Same fields.`
+      ? `In an isolated worktree, apply to ${s.path}: ${CHANGE}${INTENT_CONTEXT}\nThen run \`${TEST}\`. Report applied, tests_pass, diff_summary, the command, test_result, residual_risk.`
+      : `Tests failed for ${s.path}.${INTENT_CONTEXT}\nPrevious attempt:\n${JSON.stringify(last)}\nRepair the change so \`${TEST}\` passes (or report why it can't). Same fields.`
     const r = await agent(prompt, { label: `site:${s.id}:a${attempt}`, phase: 'Transform',
       isolation: 'worktree', schema: PATCH })
     last = { ...r, item_id: s.id, attempts: attempt + 1 }
@@ -84,5 +89,5 @@ return {
     nextAction,
   },
   observability: { rounds: REPAIRS + 1, agents: results.length, verifierTier: 'execution',
-    effects: ['file-write', 'shell-exec'], isolation: 'worktree' },
+    intent_supplied: Boolean(INTENT), effects: ['file-write', 'shell-exec'], isolation: 'worktree' },
 }

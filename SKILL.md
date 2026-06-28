@@ -53,6 +53,11 @@ non-negotiables** (the reducer invariant + envelope below). Adapt: the prompts, 
 schemas' fields, the decomposition source. Don't touch: the ledger discipline, the
 effort knob, the declared effects.
 
+When the source task includes author/user intent, pass it through as `args.intent`
+for review and migrate workflows. Intent is context, not proof: it helps reviewers
+and repair agents distinguish deliberate choices from mistakes. If intent is absent,
+make that absence explicit and infer cautiously.
+
 When the task is a **review and a review skill exists**, the flagship
 `review-until-dry.js` *composes that skill* rather than reimplementing review — see
 "Skill-as-stage" below.

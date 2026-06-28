@@ -19,6 +19,13 @@ const FINDING = { type: 'object', additionalProperties: false,
   } }
 ```
 
+## Intent context for review/migrate
+Review and migration findings should be interpreted against `args.intent` when the
+caller supplies it. Intent is **context, not proof**: it helps distinguish deliberate
+choices from mistakes, while evidence/execution remains the verifier. When intent is
+absent, prompts should say so explicitly and ask workers to infer cautiously rather
+than invent requirements.
+
 ## SCORECARD + gate predicate
 The gate is a **deterministic function of typed findings**, not a re-judgment:
 ```js

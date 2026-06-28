@@ -19,6 +19,7 @@ export const meta = {           // 2. pure literal — no vars, calls, or interp
 
 const A = (typeof args === 'string' ? JSON.parse(args) : args) || {}   // 3. args + defaults
 const EFFORT = A.effort || 'med'
+const INTENT = A.intent || ''      // optional author/user goal; context, not proof
 
 const FINDING = { type: 'object', additionalProperties: false, required: [...], properties: {...} }  // 4. schema consts
 
@@ -37,6 +38,14 @@ return {                        // 7. canonical envelope (see below)
 > Any step that **combines / filters / selects / summarizes / deduplicates /
 > accepts / rejects / passes worker output downstream is a reducer** and must
 > produce or update a **decision ledger.** Never `return await agent("synthesize…")`.
+
+## Intent context
+
+If the task supplies author/user intent, thread it into reviewer, verifier, and
+migration prompts as `args.intent`. Treat intent as **context, not proof**: it helps
+workers distinguish deliberate choices from mistakes, but execution/evidence still
+wins. If intent is absent, say so explicitly and instruct workers to infer cautiously
+rather than invent product requirements.
 
 ## The ledger idiom (inline, copyable — not a runtime framework)
 
@@ -85,7 +94,7 @@ items.map(it => () => agent(prompt(it), { schema }).then(r => ({ ...r, item_id: 
     accepted, rejected, conflicts, minority, evidence,
     nextAction: 'accept' | 'retry' | 'revise' | 'block' | 'escalate',
   },
-  observability: { rounds?, agents?, verifierTier?, effects?, isolation? },
+  observability: { rounds?, agents?, verifierTier?, effects?, isolation?, intent_supplied? },
 }
 ```
 

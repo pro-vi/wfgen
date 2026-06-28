@@ -8,8 +8,9 @@
 //   persona-based /code-review that already dedups + cross-promotes), DO NOT nest a
 //   second reducer over it — consume its already-merged findings as each round's candidates.
 //
-// HOW TO RUN (ultracode):  Workflow({ scriptPath: this, args: { target, effort } })
+// HOW TO RUN (ultracode):  Workflow({ scriptPath: this, args: { target, intent, effort } })
 //   args.target      what to review (a diff ref, path, or pasted scope)   [required]
+//   args.intent      OPTIONAL — author/user goal; context, not proof
 //   args.reviewSkill OPTIONAL — a review skill to compose; default: inline reviewer
 //   args.effort      'low' | 'med' | 'high'  (STRONG vs basic form)
 // ultracode off → run with { effort: 'low' } for a single basic pass.
@@ -24,6 +25,7 @@ export const meta = {
 
 const A = (typeof args === 'string' ? JSON.parse(args) : args) || {}
 const TARGET  = A.target || 'the current working-tree diff'
+const INTENT  = A.intent || ''          // author/user goal; helps distinguish deliberate choices from mistakes
 const SKILL   = A.reviewSkill || null   // COMPOSE any review skill you have, or null => self-contained inline reviewer
 const PERSONA = A.persona || 'a rigorous senior reviewer (correctness, security, edge cases, contracts)'
 const FLOOR   = A.budgetFloor || 40000
@@ -42,6 +44,9 @@ const FINDING = { type: 'object', additionalProperties: false,
   } }
 const VERDICT = { type: 'object', additionalProperties: false, required: ['refuted'],
   properties: { refuted: { type: 'boolean' }, reason: { type: 'string' } } }
+const INTENT_CONTEXT = INTENT
+  ? `\nAuthor intent (context, not proof): ${INTENT}\n`
+  : '\nAuthor intent: not supplied. Infer cautiously; do not flag intent-sensitive choices without concrete evidence.\n'
 
 // fingerprint as a PUBLIC SEAM: trust the skill's own fingerprint if present
 // (record provenance), else fall back to local canonicalization over stable fields.
@@ -58,7 +63,7 @@ async function runRound(round) {
     ? `Run /${SKILL} and return ONLY its findings at the gate or above (include its fingerprint if it provides one).`
     : `Review as ${PERSONA}. Return only findings you can back with concrete evidence.`
   return agent(
-    `<task>Independently review ${TARGET}. You are NOT shown any prior findings.\n${body}\nEach finding is a FINDING.</task>`,
+    `<task>Independently review ${TARGET}. You are NOT shown any prior findings.${INTENT_CONTEXT}\n${body}\nEach finding is a FINDING.</task>`,
     { label: `r${round}:${SKILL ? '/' + SKILL : 'inline'}`, phase: 'Review rounds', schema: { type: 'array', items: FINDING } }
   )
 }
@@ -91,7 +96,7 @@ if (KNOB.verify && accepted.length) {
   survivors = []
   await parallel(accepted.map(f => async () => {
     const votes = (await parallel(ANGLES.slice(0, KNOB.jurors).map(a => () =>
-      agent(`Try to REFUTE this finding via "${a}". Default refuted=true if unsure.\n${JSON.stringify(f)}`,
+      agent(`Try to REFUTE this finding via "${a}". Default refuted=true if unsure.${INTENT_CONTEXT}\n${JSON.stringify(f)}`,
         { label: `verify:${a}:${f.id}`, phase: 'Verify survivors', schema: VERDICT })))).filter(Boolean)
     const refuted = votes.filter(v => v.refuted).length
     if (refuted < Math.ceil(KNOB.jurors / 2)) survivors.push(f)
@@ -124,6 +129,7 @@ return {
   observability: {
     rounds: round, agents: round + (KNOB.verify ? accepted.length * KNOB.jurors : 0),
     verifierTier: KNOB.verify ? 'heterogeneous-panel' : (SKILL ? 'composed-skill-judge' : 'inline-reviewer'),
-    composed_unit: SKILL ? `/${SKILL}` : 'inline-reviewer', effects: ['read-only'], per_round: perRound,
+    composed_unit: SKILL ? `/${SKILL}` : 'inline-reviewer', intent_supplied: Boolean(INTENT),
+    effects: ['read-only'], per_round: perRound,
   },
 }
