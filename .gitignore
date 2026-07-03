@@ -1,2 +1,12 @@
-# disposable external clones from /research (re-cloneable via the skill)
-.research/repos/
+.DS_Store
+
+# local / ephemeral — not part of the skill
+.inbox/
+.research/
+.launch/
+dev/
+**/logs/
+
+# machine-local tooling state (never commit)
+.prov/
+.claude/

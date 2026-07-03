@@ -1,8 +1,13 @@
 # wfgen
 
-**A composer for multi-agent Workflow scripts** — the workflow-family sibling of
-`loopgen` (a compiler for autonomous *loops*). wfgen compiles *workflows*
-(deterministic JS that fans out subagents over the ultracode Workflow runtime).
+<p align="center"><strong>A composer for multi-agent Workflow scripts.</strong></p>
+
+<p align="center"><em>Recognize which of four shapes your task is, adapt the matching
+example, emit a script that verifies before it accepts.</em></p>
+
+The workflow-family sibling of `loopgen` (a compiler for autonomous *loops*): wfgen
+compiles *workflows* — deterministic JS that fans out subagents over the ultracode
+Workflow runtime.
 
 You don't assemble a script from a vocabulary. You **recognize which of four shapes
 your task is, adapt the matching example, and emit it.** The four examples in
@@ -36,6 +41,15 @@ worker output into fluent final truth. Every example instead returns:
 | `design.js` | N candidates → judge panel → synthesize-from-winner | judge + adversarial |
 | `review-until-dry.js` | **composes any review skill you provide** (or an inline reviewer) each round → loop-until-dry | the composed skill + heterogeneous re-verify |
 | `migrate.js` | discover → transform-in-worktree → **execute** → repair | tests (execution — the hard oracle) |
+
+### Common asks
+
+| Ask | Archetype |
+|---|---|
+| `/wfgen "audit every route for missing auth checks"` | review |
+| `/wfgen "map how auth flows through this codebase"` | understand |
+| `/wfgen "design the caching layer — weigh 4 options"` | design |
+| `/wfgen "rename this API across every call site"` | migrate |
 
 The flagship **composes any review skill you provide** (or runs a self-contained
 inline reviewer) rather than reimplementing review: the wfgen loop owns rounds +
