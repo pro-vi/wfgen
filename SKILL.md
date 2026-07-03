@@ -136,8 +136,7 @@ forever). "Spare tokens" buys deeper verification + cross-model jurors, not widt
 
 wfgen **composes whatever skills *you* provide** as units, rather than reimplementing
 their logic — and is **comfortable with any** schema-returning skill, not wired to a
-specific one. (This is wfgen's defensible slice: other workflow composers generate
-fresh-agent workflows; wfgen composes the skills you already have.) The seam: a
+specific one. The seam: a
 *named, schema-returning unit invoked by reference* —
 
 ```js
