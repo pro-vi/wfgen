@@ -73,6 +73,11 @@ loop-until-dry is the `review` archetype's tool, NOT a default for `understand`/
 ## Adversarial-verify (heterogeneous majority-skeptic)
 Fixed refutation lenses, one agent per lens in parallel; a finding survives iff
 `refuted < ceil(N/2)`; refuted items go to `refutedLog` (record what you drop).
+A juror who **can't re-locate** the cited context (missing files, moved code, drifted
+line numbers) must **not** refute on that basis — that is an applicability note, not
+counter-evidence. Refute only on *semantic* doubt: a wrongly-refuted finding lands in
+`refutedLog` looking legitimate (`refuted 2/3`) while the run still reports success, so
+dogfooding never surfaces it.
 ```js
 const ANGLES = ['misreading', 'already-addressed', 'scope-or-severity']
 ```

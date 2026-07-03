@@ -96,7 +96,7 @@ if (KNOB.verify && accepted.length) {
   survivors = []
   await parallel(accepted.map(f => async () => {
     const votes = (await parallel(ANGLES.slice(0, KNOB.jurors).map(a => () =>
-      agent(`Try to REFUTE this finding via "${a}". Default refuted=true if unsure.${INTENT_CONTEXT}\n${JSON.stringify(f)}`,
+      agent(`Try to REFUTE this finding via "${a}". Default refuted=true on SEMANTIC doubt — but failing to re-locate the cited context (missing files, moved code, drifted line numbers) is NOT refutation: set refuted=false and note it in reason.${INTENT_CONTEXT}\n${JSON.stringify(f)}`,
         { label: `verify:${a}:${f.id}`, phase: 'Verify survivors', schema: VERDICT })))).filter(Boolean)
     const refuted = votes.filter(v => v.refuted).length
     if (refuted < Math.ceil(KNOB.jurors / 2)) survivors.push(f)
