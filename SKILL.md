@@ -64,6 +64,27 @@ for review and migrate workflows. Intent is context, not proof: it helps reviewe
 and repair agents distinguish deliberate choices from mistakes. If intent is absent,
 make that absence explicit and infer cautiously.
 
+**Derive the goal contract.** At compose time, derive optional `args.notDone`
+(near-miss checks) and `args.traps` (task-specific failure modes) and pass them to
+the example's worker and verifier prompts. Follow three phrasing rules:
+
+- Treat every contract item as a **check to evaluate, never a claim to assume**.
+- Every trap ships with a **carve-out** that names the legitimate case.
+- If a verifier encounters an unexplained state change, record `cause: unknown`
+  rather than inventing a mechanism.
+
+Before injecting an instruction, confirm every artifact it names is present in that
+same prompt.
+
+If the task has no meaningful near-misses or traps, pass neither; the example must
+state that no goal contract was supplied. These rules come from the measured
+[CDC-steal evidence summary](references/portfolio-search.md#upgrade-path-ranked-confidence-per-cost).
+
+The emitted-script gate treats `notDone` in all four archetypes and `traps` in
+review/design as non-adaptable seams. Design workflows must preserve this verifier
+line verbatim: `Reject any candidate whose key step presupposes a sub-solution as
+hard as the brief.`
+
 When the task is a **review and a review skill exists**, the flagship
 `review-until-dry.js` *composes that skill* rather than reimplementing review — see
 "Skill-as-stage" below.

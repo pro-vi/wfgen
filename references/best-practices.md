@@ -51,50 +51,62 @@ deterministic JS that fans out subagents via `agent` / `parallel` / `pipeline` /
    misclassified as mistakes. Execution/evidence still wins; missing intent must be
    explicit, not silently invented.
 
+9. **Contract the goal, not just the joins.** Derive optional `notDone` near-miss
+   checks and task-specific `traps`; show them to workers and verifiers as checks to
+   evaluate, never facts to assume. Pair every trap with a legitimate carve-out, state
+   contract absence explicitly, and record an unexplained state change as
+   `cause: unknown` rather than inventing a mechanism. *Prevents: accepting a polished
+   near-miss or turning a conditional into fabricated ledger evidence.* Any contract
+   injected into a prompt must remain traceable through the reducer into the envelope:
+   preserve its outcomes in the ledger and flag it as `goal_contract_supplied` in
+   observability. See the
+   [CDC-steal evidence summary](portfolio-search.md#upgrade-path-ranked-confidence-per-cost).
+
 ## Effort & budget
 
-9. **Effort raises verification depth, not worker count.** One knob (low/med/high)
-   buys deeper verification + cross-model jurors + more rounds — not N clones of the
-   same worker. Map it to a budget policy with a *floor* (risk-driven minimum: if tests
-   are cheap and available, run them even at low effort) and a *ceiling* (cost/latency).
+10. **Effort raises verification depth, not worker count.** One knob (low/med/high)
+    buys deeper verification + cross-model jurors + more rounds — not N clones of the
+    same worker. Map it to a budget policy with a *floor* (risk-driven minimum: if tests
+    are cheap and available, run them even at low effort) and a *ceiling* (cost/latency).
 
-10. **Guard loops on budget, and log what you drop.** `while (budget.total &&
-   budget.remaining() > floor)`. Never silently truncate — if you cap coverage,
-   `log()` what was left out, so "we covered everything" doesn't become a lie.
+11. **Guard loops on budget, and log what you drop.** `while (budget.total &&
+    budget.remaining() > floor)`. Never silently truncate — if you cap coverage,
+    `log()` what was left out, so "we covered everything" doesn't become a lie.
 
-11. **Loop-until-dry only for unknown-size discovery — and it floods at scale.** Stop
+12. **Loop-until-dry only for unknown-size discovery — and it floods at scale.** Stop
     on K consecutive dry rounds + hard `maxRounds` + budget floor + two-strikes
     (same finding rounds N and N+2 → escalate, don't auto-patch). Default
     understand/synthesis tasks to **verify-once**, not loop.
 
 ## Determinism, effects, provenance
 
-12. **No `Date.now` / `Math.random` / `new Date`.** They break resume. Pass timestamps
+13. **No `Date.now` / `Math.random` / `new Date`.** They break resume. Pass timestamps
     via `args`; vary candidates by index. Keep results keyed by call-path so a resumed
     run returns the right cached result, not a sibling's.
 
-13. **Inject identifiers in code; never trust the agent to echo them.** Fan out one
+14. **Inject identifiers in code; never trust the agent to echo them.** Fan out one
     agent per item, keep the schema clean, spread the id back **last**:
     `agent(p, {schema}).then(r => ({ ...r, item_id: it.id }))`.
 
-14. **Isolation is effects-triggered, not default.** Read-only is the safe default
+15. **Isolation is effects-triggered, not default.** Read-only is the safe default
     (agents return data; nothing auto-applies). Use `isolation:'worktree'` for parallel
     file mutation. For irreversible/external effects (API/DB/shell), declare the effect
     on the `agent()` call and gate it **before** the call (dry-run / human) — a
     join-level gate after the fact is too late.
 
-15. **Return an observability envelope.** Emit `{ok, archetype, effort, result,
-    ledger, observability:{rounds, agents, verifierTier, effects, isolation, intent_supplied?}}` — so a
-    run is auditable, and "it failed" is distinguishable from "one hidden worker
-    hallucinated and the reducer trusted it."
+16. **Return an observability envelope.** Emit `{ok, archetype, effort, result,
+    ledger, observability:{rounds, agents, verifierTier, effects, isolation,
+    intent_supplied?, goal_contract_supplied}}` — so a run is auditable, and "it
+    failed" is distinguishable from "one hidden worker hallucinated and the reducer
+    trusted it."
 
 ## Operating
 
-16. **It runs in the background — don't poll.** You're notified on completion. Read
+17. **It runs in the background — don't poll.** You're notified on completion. Read
     each phase's result before deciding the next; chain several focused workflows
     rather than one mega-script.
 
-17. **Compose existing skills as units; don't reimplement them.** `agent()` can invoke
+18. **Compose existing skills as units; don't reimplement them.** `agent()` can invoke
     a Skill. The loop owns convergence/verify/reduce; the skill owns its own pass. If
     the composed skill is *itself* a fan-out orchestrator, don't nest a second reducer
     over it — consume its already-merged output.
