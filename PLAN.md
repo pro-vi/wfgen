@@ -53,6 +53,17 @@ Not built (deferred / v2 if earned): diagnose mode, route/decide + iterate/repai
 archetypes, weighted-Hamming classifier, axis-vocabulary primitives, template-assembly
 engine, `meta.joins`, contract linter, formal IR, the `/scope` workflow.json handshake.
 
+## Amendment 2026-07-17 — portfolio-search candidate
+
+Distilled OpenAI's CDC-conjecture prompt (the 64-agent orchestration that produced
+the claimed proof) into `references/portfolio-search.md`: a fifth candidate shape —
+**fan out rival whole attempts over non-separable work with a hard verifier** —
+filling the gap in the decision tree ("coupled → don't fan out" was incomplete).
+Documented-not-built; `search.js` gated on a real search-shaped task. Immediate
+prompt-level steals for the existing four (notDone goal contract, task-specific
+trap checklists, equivalent-strength guard) ranked in that reference. Evidence
+caveat recorded there: N=1, no ablation, proof not yet peer-reviewed.
+
 ## Lineage
 Originality is narrow: **the skill-composition seam + verification-hierarchy-as-knob,
 emitted as runnable scripts.** Everything else lifted from prior art (see `references/`).

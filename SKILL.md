@@ -46,6 +46,12 @@ edit. Breadth is for separable work with checkable interfaces.
 If a task doesn't fit, compose from the closest example and note the divergence.
 Do **not** invent a fifth archetype reflexively — four cover the common shapes.
 
+**One documented exception**: coupled work + an all-or-nothing verifiable goal +
+high expected mortality of approaches → **portfolio search** (fan out *rival whole
+attempts*, not pieces — hard debugging, perf targets, exploit hunting). Candidate
+shape, no example yet: see [`references/portfolio-search.md`](references/portfolio-search.md);
+compose it from review-until-dry's loop chassis + design's rival portfolio.
+
 ### 2. Adapt the example
 
 Open the matching `examples/<archetype>.js`, fit it to the task, and **preserve the
